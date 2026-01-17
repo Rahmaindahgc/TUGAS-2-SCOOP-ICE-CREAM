@@ -1,0 +1,46 @@
+{
+  "project_info": {
+    "project_number": "740808315876",
+    "project_id": "scoop-ice-cream",
+    "storage_bucket": "scoop-ice-cream.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:740808315876:android:e7147c5d45310c0bf26df1",
+        "android_client_info": {
+          "package_name": "com.example.scoop_ice_cream"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "740808315876-4bdhisrr3v88u0vls72f5b9sdk2ar5rn.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAHOvR4muVf65U6NU0pMeYbZpMN7HIjHE4"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "740808315876-4bdhisrr3v88u0vls72f5b9sdk2ar5rn.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "740808315876-amavcjdkvd4fc6u24o5fst4v2rmn203c.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.example.scoopIceCream"
+              }
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
