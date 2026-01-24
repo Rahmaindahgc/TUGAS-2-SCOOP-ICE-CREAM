@@ -3,7 +3,9 @@ import '../../data/cart_data.dart';
 import '../order_success_screen.dart';
 
 class CartScreen extends StatefulWidget {
-  const CartScreen({super.key});
+  final Function(List<Map<String, dynamic>>)? onOrderSuccess;
+
+  const CartScreen({super.key, this.onOrderSuccess});
 
   @override
   State<CartScreen> createState() => _CartScreenState();
@@ -13,8 +15,7 @@ class _CartScreenState extends State<CartScreen> {
   int getTotal() {
     int total = 0;
     for (var item in cartItems) {
-      final price =
-          int.parse(item['price'].replaceAll(RegExp(r'[^0-9]'), ''));
+      final price = int.parse(item['price'].replaceAll(RegExp(r'[^0-9]'), ''));
       total += price * (item['qty'] as int);
     }
     return total;
@@ -86,8 +87,7 @@ class _CartScreenState extends State<CartScreen> {
                                       ),
                                       const Text(
                                         'Scoop Ice Cream',
-                                        style:
-                                            TextStyle(color: Colors.grey),
+                                        style: TextStyle(color: Colors.grey),
                                       ),
                                       Text(
                                         item['price'],
@@ -117,7 +117,8 @@ class _CartScreenState extends State<CartScreen> {
                                     ),
                                     Padding(
                                       padding: const EdgeInsets.symmetric(
-                                          horizontal: 8),
+                                        horizontal: 8,
+                                      ),
                                       child: Text(
                                         '${item['qty']}',
                                         style: const TextStyle(
@@ -147,8 +148,7 @@ class _CartScreenState extends State<CartScreen> {
                 padding: const EdgeInsets.all(20),
                 decoration: const BoxDecoration(
                   color: Color(0xFFBBAECA),
-                  borderRadius:
-                      BorderRadius.vertical(top: Radius.circular(32)),
+                  borderRadius: BorderRadius.vertical(top: Radius.circular(32)),
                 ),
                 child: Column(
                   children: [
@@ -156,30 +156,27 @@ class _CartScreenState extends State<CartScreen> {
                     _rowTotal('Delivery Charge', 10),
                     _rowTotal('Discount', 10),
                     const Divider(color: Colors.white),
-                    _rowTotal(
-                      'Total',
-                      getTotal() + 10 - 10,
-                      isBold: true,
-                    ),
+                    _rowTotal('Total', getTotal() + 10 - 10, isBold: true),
                     const SizedBox(height: 12),
 
                     ElevatedButton(
                       onPressed: cartItems.isEmpty
                           ? null
                           : () {
+                              if (widget.onOrderSuccess != null) {
+                                widget.onOrderSuccess!(List.from(cartItems));
+                              }
                               cartItems.clear();
                               Navigator.pushReplacement(
                                 context,
                                 MaterialPageRoute(
-                                  builder: (_) =>
-                                      const OrderSuccessScreen(),
+                                  builder: (_) => const OrderSuccessScreen(),
                                 ),
                               );
                             },
                       style: ElevatedButton.styleFrom(
                         backgroundColor: Colors.white,
-                        minimumSize:
-                            const Size(double.infinity, 50),
+                        minimumSize: const Size(double.infinity, 50),
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(16),
                         ),
@@ -199,10 +196,7 @@ class _CartScreenState extends State<CartScreen> {
     );
   }
 
-  Widget _qtyButton({
-    required IconData icon,
-    required VoidCallback onTap,
-  }) {
+  Widget _qtyButton({required IconData icon, required VoidCallback onTap}) {
     return GestureDetector(
       onTap: onTap,
       child: CircleAvatar(
@@ -213,8 +207,7 @@ class _CartScreenState extends State<CartScreen> {
     );
   }
 
-  Widget _rowTotal(String title, int value,
-      {bool isBold = false}) {
+  Widget _rowTotal(String title, int value, {bool isBold = false}) {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 4),
       child: Row(
@@ -224,16 +217,14 @@ class _CartScreenState extends State<CartScreen> {
             title,
             style: TextStyle(
               color: Colors.white,
-              fontWeight:
-                  isBold ? FontWeight.bold : FontWeight.normal,
+              fontWeight: isBold ? FontWeight.bold : FontWeight.normal,
             ),
           ),
           Text(
             '\$ $value',
             style: TextStyle(
               color: Colors.white,
-              fontWeight:
-                  isBold ? FontWeight.bold : FontWeight.normal,
+              fontWeight: isBold ? FontWeight.bold : FontWeight.normal,
             ),
           ),
         ],

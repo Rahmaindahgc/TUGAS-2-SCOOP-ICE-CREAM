@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../detail/detail_menu_screen.dart';
 import '../cart/cart_screen.dart';
 import '../profile/profile_screen.dart';
+import 'history_screen.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -12,14 +13,286 @@ class HomeScreen extends StatefulWidget {
 
 class _HomeScreenState extends State<HomeScreen> {
   int _currentIndex = 0;
+  final TextEditingController _searchController = TextEditingController();
+  String _selectedCategory = 'Sundae';
+
+  List<Map<String, dynamic>> _orderHistory = [];
+
+  // Data Master
+  final List<Map<String, dynamic>> _allMenu = [
+    {
+      'name': 'Strawberry Sundae',
+      'desc': 'Vanilla ice cream, strawberry topping',
+      'price': '\$20.00',
+      'rating': 4.8,
+      'image': 'assets/images/strawberry_sundae.png',
+      'category': 'Sundae',
+    },
+    {
+      'name': 'Chocolate Sundae',
+      'desc': 'Vanilla ice cream, chocolate topping',
+      'price': '\$15.00',
+      'rating': 4.6,
+      'image': 'assets/images/chocolate_sundae.png',
+      'category': 'Sundae',
+    },
+    {
+      'name': 'Caramel Sundae',
+      'desc': 'Vanilla ice cream, caramel sauce',
+      'price': '\$18.00',
+      'rating': 4.7,
+      'image': 'assets/images/caramel_sundae.png',
+      'category': 'Sundae',
+    },
+    {
+      'name': 'Mix Berry Sundae',
+      'desc': 'Vanilla ice cream, Mixed berry sauce',
+      'price': '\$18.00',
+      'rating': 4.8,
+      'image': 'assets/images/mix_berry_sundae.png',
+      'category': 'Sundae',
+    },
+    {
+      'name': 'Vanilla Crunch Sundae',
+      'desc': 'Vanilla ice cream, Crunch topping',
+      'price': '\$18.00',
+      'rating': 4.7,
+      'image': 'assets/images/vanilla_crunch_sundae.png',
+      'category': 'Sundae',
+    },
+    {
+      'name': 'Chocolate Milkshake',
+      'desc': 'Milk, Chocolate ice cream',
+      'price': '\$12.00',
+      'rating': 4.5,
+      'image': 'assets/images/milkshake.png',
+      'category': 'Milkshake',
+    },
+    {
+      'name': 'Oreo Milkshake',
+      'desc': 'Vanilla ice cream, milk, oreo',
+      'price': '\$15.00',
+      'rating': 4.7,
+      'image': 'assets/images/oreo_milkshake.png',
+      'category': 'Milkshake',
+    },
+    {
+      'name': 'Strawberry Milkshake',
+      'desc': 'Milk, Strawberry ice cream',
+      'price': '\$14.00',
+      'rating': 4.7,
+      'image': 'assets/images/milkshake1.png',
+      'category': 'Milkshake',
+    },
+    {
+      'name': 'Boba Milkshake',
+      'desc': 'Milkshake with brown sugar boba',
+      'price': '\$18.00',
+      'rating': 4.9,
+      'image': 'assets/images/boba_milkshake.png',
+      'category': 'Milkshake',
+    },
+    {
+      'name': 'Vanilla Milkshake',
+      'desc': 'Milk, Vanilla ice cream',
+      'price': '\$15.00',
+      'rating': 4.5,
+      'image': 'assets/images/vanilla_milkshake.png',
+      'category': 'Milkshake',
+    },
+    {
+      'name': 'Rainbow Cone',
+      'desc': 'Mixed flavor ice cream, Sprinkles',
+      'price': '\$10.00',
+      'rating': 4.8,
+      'image': 'assets/images/cone.png',
+      'category': 'Cone',
+    },
+    {
+      'name': 'Vanilla Cone',
+      'desc': 'Vanilla ice cream, Cone wafer',
+      'price': '\$8.00',
+      'rating': 4.3,
+      'image': 'assets/images/vanilla_cone.png',
+      'category': 'Cone',
+    },
+    {
+      'name': 'Chocolate Cone',
+      'desc': 'Chocolate ice cream, Cone wafer',
+      'price': '\$8.00',
+      'rating': 4.3,
+      'image': 'assets/images/chocolate_cone.png',
+      'category': 'Cone',
+    },
+    {
+      'name': 'Strawberry Cone',
+      'desc': 'Strawberry ice cream, Cone wafer',
+      'price': '\$8.00',
+      'rating': 4.3,
+      'image': 'assets/images/strawberry_cone.png',
+      'category': 'Cone',
+    },
+    {
+      'name': 'Matcha Cone',
+      'desc': 'Matcha ice cream, Cone wafer',
+      'price': '\$10.00',
+      'rating': 4.7,
+      'image': 'assets/images/matcha_cone.png',
+      'category': 'Cone',
+    },
+    {
+      'name': 'Mango Gelato',
+      'desc': 'Fresh mango, Milk, Sugar',
+      'price': '\$15.00',
+      'rating': 4.6,
+      'image': 'assets/images/mango_gelato.png',
+      'category': 'Gelato',
+    },
+    {
+      'name': 'Chocolate Gelato',
+      'desc': 'Cocoa, Milk, Sugar',
+      'price': '\$12.00',
+      'rating': 4.3,
+      'image': 'assets/images/chocolate_gelato.png',
+      'category': 'Gelato',
+    },
+    {
+      'name': 'Vanilla Gelato',
+      'desc': 'Vanilla, Milk, Sugar',
+      'price': '\$12.00',
+      'rating': 4.2,
+      'image': 'assets/images/vanilla_gelato.png',
+      'category': 'Gelato',
+    },
+    {
+      'name': 'Pistachio Gelato',
+      'desc': 'Pistachio, Milk, Sugar',
+      'price': '\$12.00',
+      'rating': 4.3,
+      'image': 'assets/images/pistachio_gelato.png',
+      'category': 'Gelato',
+    },
+    {
+      'name': 'Strawberry Gelato',
+      'desc': 'Strawberry, Milk, Sugar',
+      'price': '\$12.00',
+      'rating': 4.3,
+      'image': 'assets/images/strawberry_gelato.png',
+      'category': 'Gelato',
+    },
+    {
+      'name': 'Oreo Milkshake',
+      'desc': 'Vanilla ice cream, milk, oreo',
+      'price': '\$15',
+      'rating': 4.5,
+      'image': 'assets/images/oreo_milkshake.png',
+      'category': 'Popular',
+    },
+    {
+      'name': 'Mango Gelato',
+      'desc': 'Fresh mango, Milk, Sugar',
+      'price': '\$15',
+      'rating': 4.8,
+      'image': 'assets/images/mango_gelato.png',
+      'category': 'Popular',
+    },
+    {
+      'name': 'Strawberry Sundae',
+      'desc': 'Vanilla ice cream, strawberry topping',
+      'price': '\$20',
+      'rating': 4.6,
+      'image': 'assets/images/strawberry_sundae.png',
+      'category': 'Popular',
+    },
+    {
+      'name': 'Rainbow Cone',
+      'desc': 'Mixed flavor ice cream, Sprinkles',
+      'price': '\$10',
+      'rating': 4.8,
+      'image': 'assets/images/cone.png',
+      'category': 'Popular',
+    },
+  ];
+
+  List<Map<String, dynamic>> _filteredSearch = [];
+
+  @override
+  void initState() {
+    super.initState();
+    _filteredSearch = _allMenu;
+  }
+
+  void _runFilter(String enteredKeyword) {
+    setState(() {
+      if (enteredKeyword.isEmpty) {
+        _filteredSearch = _allMenu;
+      } else {
+        _filteredSearch = _allMenu
+            .where(
+              (item) => item["name"].toLowerCase().contains(
+                enteredKeyword.toLowerCase(),
+              ),
+            )
+            .toList();
+      }
+    });
+  }
+
+  void _showMoreMenu(BuildContext context) {
+    showModalBottomSheet(
+      context: context,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
+      builder: (context) {
+        return Padding(
+          padding: const EdgeInsets.symmetric(vertical: 20),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              ListTile(
+                leading: const Icon(Icons.history),
+                title: const Text('Order History'),
+                onTap: () {
+                  Navigator.pop(context); // Tutup menu
+                  // Navigasi ke halaman History
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (_) => HistoryScreen(historyList: _orderHistory),
+                    ),
+                  );
+                },
+              ),
+              // Menu Voucher sudah dihapus di sini
+              ListTile(
+                leading: const Icon(Icons.settings),
+                title: const Text('Settings'),
+                onTap: () => Navigator.pop(context),
+              ),
+              ListTile(
+                leading: const Icon(Icons.logout, color: Colors.red),
+                title: const Text(
+                  'Logout',
+                  style: TextStyle(color: Colors.red),
+                ),
+                onTap: () => Navigator.pop(context),
+              ),
+            ],
+          ),
+        );
+      },
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: Colors.white,
-      bottomNavigationBar: _bottomNav(context),
+      bottomNavigationBar: _bottomNav(),
       body: SafeArea(
         child: SingleChildScrollView(
+          physics: const BouncingScrollPhysics(),
           padding: const EdgeInsets.all(16),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -28,13 +301,17 @@ class _HomeScreenState extends State<HomeScreen> {
               const SizedBox(height: 16),
               _searchBar(),
               const SizedBox(height: 16),
-              _promoBanner(),
-              const SizedBox(height: 16),
-              _categoryMenu(),
-              const SizedBox(height: 16),
-              _horizontalMenu(context),
-              const SizedBox(height: 24),
-              _popularMenu(context),
+              if (_searchController.text.isNotEmpty)
+                _searchResultsView()
+              else ...[
+                _promoBanner(),
+                const SizedBox(height: 16),
+                _categoryMenu(),
+                const SizedBox(height: 16),
+                _horizontalMenu(),
+                const SizedBox(height: 24),
+                _popularMenu(),
+              ],
             ],
           ),
         ),
@@ -42,45 +319,66 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-  // ================= HEADER =================
+  // --- REVISI HEADER: TITIK 3 ATAS ---
   Widget _header(BuildContext context) {
     return Row(
       children: [
-        const Icon(Icons.menu),
+        PopupMenuButton<String>(
+          icon: const Icon(Icons.menu),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(15),
+          ),
+          onSelected: (value) => print(value),
+          itemBuilder: (context) => [
+            const PopupMenuItem(
+              value: 'gallery',
+              child: ListTile(
+                leading: Icon(Icons.grid_view, size: 20),
+                title: Text('View as Gallery'),
+                contentPadding: EdgeInsets.zero,
+              ),
+            ),
+            const PopupMenuItem(
+              value: 'sort',
+              child: ListTile(
+                leading: Icon(Icons.sort, size: 20),
+                title: Text('Sort By'),
+                contentPadding: EdgeInsets.zero,
+              ),
+            ),
+          ],
+        ),
         const Spacer(),
-        const Icon(Icons.location_on, size: 18),
-        const SizedBox(width: 4),
-        const Text('Karawang, Jawa Barat'),
+        const Icon(Icons.location_on, size: 16),
+        const Text(' Karawang, Jawa Barat'),
         const Spacer(),
-
-        // ✅ ICON PROFILE (BISA DIKLIK)
         GestureDetector(
-          onTap: () {
-            Navigator.push(
-              context,
-              MaterialPageRoute(builder: (_) => const ProfileScreen()),
-            );
-          },
+          onTap: () => Navigator.push(
+            context,
+            MaterialPageRoute(builder: (_) => const ProfileScreen()),
+          ),
           child: const CircleAvatar(
+            radius: 18,
             backgroundColor: Color(0xFFBBAECA),
-            child: Icon(Icons.person, color: Colors.white),
+            child: Icon(Icons.person, color: Colors.white, size: 20),
           ),
         ),
       ],
     );
   }
 
-  // ================= SEARCH =================
   Widget _searchBar() {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 16),
       decoration: BoxDecoration(
-        color: Colors.pink.shade100,
+        color: Colors.pink.shade50,
         borderRadius: BorderRadius.circular(16),
       ),
-      child: const TextField(
-        decoration: InputDecoration(
-          icon: Icon(Icons.search),
+      child: TextField(
+        controller: _searchController,
+        onChanged: _runFilter,
+        decoration: const InputDecoration(
+          icon: Icon(Icons.search, color: Colors.pink),
           hintText: 'Search ice cream',
           border: InputBorder.none,
         ),
@@ -88,9 +386,42 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-  // ================= PROMO =================
+  Widget _searchResultsView() {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          'Results (${_filteredSearch.length})',
+          style: const TextStyle(fontWeight: FontWeight.bold),
+        ),
+        const SizedBox(height: 12),
+        ..._filteredSearch
+            .map(
+              (item) => ListTile(
+                leading: Image.asset(item['image'], width: 40),
+                title: Text(item['name']),
+                onTap: () => Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (_) => DetailMenuScreen(
+                      name: item['name'],
+                      image: item['image'],
+                      price: item['price'],
+                      rating: item['rating'],
+                      description: item['desc'],
+                    ),
+                  ),
+                ),
+              ),
+            )
+            .toList(),
+      ],
+    );
+  }
+
   Widget _promoBanner() {
     return Container(
+      width: double.infinity,
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: const Color(0xFFD6CCE8),
@@ -110,40 +441,19 @@ class _HomeScreenState extends State<HomeScreen> {
                     color: Colors.white,
                   ),
                 ),
-                SizedBox(height: 6),
                 Text(
                   'Enjoy the best ice cream in town.',
-                  style: TextStyle(
-                    fontSize: 13,
-                    fontWeight: FontWeight.w500,
-                    color: Colors.white,
-                    shadows: [
-                      Shadow(
-                        color: Colors.black26,
-                        blurRadius: 2,
-                        offset: Offset(0, 1),
-                      ),
-                    ],
-                  ),
-                ),
-                SizedBox(height: 12),
-                ElevatedButton(
-                  onPressed: null,
-                  style: ButtonStyle(
-                    backgroundColor: MaterialStatePropertyAll(Colors.white),
-                  ),
-                  child: Text('Buy Now', style: TextStyle(color: Colors.black)),
+                  style: TextStyle(color: Colors.white),
                 ),
               ],
             ),
           ),
-          Image.asset('assets/images/icecream_promo.png', height: 100),
+          Image.asset('assets/images/icecream_promo.png', height: 70),
         ],
       ),
     );
   }
 
-  // ================= CATEGORY =================
   Widget _categoryMenu() {
     final categories = [
       {'name': 'Sundae', 'image': 'assets/images/sundae_icecream.png'},
@@ -151,36 +461,48 @@ class _HomeScreenState extends State<HomeScreen> {
       {'name': 'Cone', 'image': 'assets/images/cone.png'},
       {'name': 'Gelato', 'image': 'assets/images/gelato.png'},
     ];
-
     return SizedBox(
-      height: 90,
+      height: 100,
       child: ListView.builder(
         scrollDirection: Axis.horizontal,
         itemCount: categories.length,
         itemBuilder: (context, index) {
-          final item = categories[index];
-          final isActive = index == 0;
-
-          return Container(
-            margin: const EdgeInsets.only(right: 12),
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-            decoration: BoxDecoration(
-              color: isActive ? const Color(0xFFD6CCE8) : Colors.white,
+          final cat = categories[index];
+          final bool isActive = _selectedCategory == cat['name'];
+          return Padding(
+            padding: const EdgeInsets.only(right: 12),
+            child: InkWell(
+              onTap: () =>
+                  setState(() => _selectedCategory = cat['name'] as String),
               borderRadius: BorderRadius.circular(16),
-              border: Border.all(color: Colors.grey.shade300),
-            ),
-            child: Column(
-              children: [
-                Image.asset(item['image'] as String, height: 32),
-                const SizedBox(height: 6),
-                Text(
-                  item['name'] as String,
-                  style: TextStyle(
-                    color: isActive ? Colors.white : Colors.black,
-                    fontWeight: FontWeight.w500,
+              child: Container(
+                width: 90,
+                padding: const EdgeInsets.symmetric(vertical: 10),
+                decoration: BoxDecoration(
+                  color: isActive ? const Color(0xFFD6CCE8) : Colors.white,
+                  borderRadius: BorderRadius.circular(16),
+                  border: Border.all(
+                    color: isActive ? Colors.transparent : Colors.grey.shade200,
                   ),
                 ),
-              ],
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Image.asset(cat['image'] as String, height: 35),
+                    const SizedBox(height: 8),
+                    Text(
+                      cat['name'] as String,
+                      style: TextStyle(
+                        fontSize: 12,
+                        color: isActive ? Colors.white : Colors.black,
+                        fontWeight: isActive
+                            ? FontWeight.bold
+                            : FontWeight.normal,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
             ),
           );
         },
@@ -188,217 +510,232 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-  // ================= MENU HORIZONTAL =================
-  Widget _horizontalMenu(BuildContext context) {
-    final List<Map<String, dynamic>> items = [
-      {
-        'name': 'Strawberry Sundae',
-        'desc': 'Vanilla ice cream, strawberry topping',
-        'price': '\$20.00',
-        'rating': 4.8,
-        'image': 'assets/images/strawberry_sundae.png',
-      },
-      {
-        'name': 'Chocolate Sundae',
-        'desc': 'Vanilla ice cream, chocolate topping',
-        'price': '\$15.00',
-        'rating': 4.6,
-        'image': 'assets/images/chocolate_sundae.png',
-      },
-      {
-        'name': 'Caramel Sundae',
-        'desc': 'Vanilla ice cream, caramel sauce, whipped cream',
-        'price': '\$18.00',
-        'rating': 4.7,
-        'image': 'assets/images/caramel_sundae.png',
-      },
-    ];
-
+  Widget _horizontalMenu() {
+    final filteredItems = _allMenu
+        .where((item) => item['category'] == _selectedCategory)
+        .toList();
     return SizedBox(
       height: 260,
       child: ListView.builder(
         scrollDirection: Axis.horizontal,
-        itemCount: items.length,
-        itemBuilder: (context, index) {
-          final item = items[index];
-
-          return GestureDetector(
-            onTap: () {
-              Navigator.push(
-                context,
-                MaterialPageRoute(
-                  builder: (_) => DetailMenuScreen(
-                    name: item['name'] as String,
-                    image: item['image'] as String,
-                    price: item['price'] as String,
-                    rating: item['rating'] as double,
-                    description: item['desc'] as String,
-                  ),
-                ),
-              );
-            },
-            child: Container(
-              width: 180,
-              margin: const EdgeInsets.only(right: 16),
-              padding: const EdgeInsets.all(12),
-              decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.circular(20),
-                boxShadow: [
-                  BoxShadow(color: Colors.grey.shade200, blurRadius: 10),
-                ],
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    children: [
-                      const Icon(Icons.star, color: Colors.pink, size: 16),
-                      const SizedBox(width: 4),
-                      Text(
-                        (item['rating'] as double).toString(),
-                        style: const TextStyle(fontSize: 12),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 8),
-                  Expanded(
-                    child: Center(
-                      child: Image.asset(item['image'] as String, height: 90),
-                    ),
-                  ),
-                  Text(
-                    item['name'] as String,
-                    style: const TextStyle(
-                      fontWeight: FontWeight.bold,
-                      fontSize: 14,
-                    ),
-                  ),
-                  const SizedBox(height: 4),
-                  Text(
-                    item['desc'] as String,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(fontSize: 11, color: Colors.grey.shade600),
-                  ),
-                  const SizedBox(height: 6),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Text(
-                        item['price'] as String,
-                        style: const TextStyle(
-                          color: Colors.purple,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                      const CircleAvatar(
-                        radius: 14,
-                        backgroundColor: Color(0xFFD6CCE8),
-                        child: Icon(Icons.add, size: 16),
-                      ),
-                    ],
-                  ),
-                ],
-              ),
-            ),
-          );
-        },
+        itemCount: filteredItems.length,
+        itemBuilder: (context, index) =>
+            _buildProductCard(filteredItems[index]),
       ),
     );
   }
 
-  // ================= POPULAR MENU =================
-  Widget _popularMenu(BuildContext context) {
-    final popularItems = [
-      {
-        'name': 'Oreo Milkshake',
-        'desc': 'Vanilla ice cream, milk, oreo',
-        'price': '\$15',
-        'rating': 4.7,
-        'image': 'assets/images/oreo_milkshake.png',
-      },
-      {
-        'name': 'Mango Gelato',
-        'desc': 'Mango puree, milk, sugar',
-        'price': '\$12',
-        'rating': 4.6,
-        'image': 'assets/images/mango_gelato.png',
-      },
-    ];
+  Widget _buildProductCard(Map<String, dynamic> item) {
+    return GestureDetector(
+      onTap: () => Navigator.push(
+        context,
+        MaterialPageRoute(
+          builder: (_) => DetailMenuScreen(
+            name: item['name'],
+            image: item['image'],
+            price: item['price'],
+            rating: item['rating'],
+            description: item['desc'],
+          ),
+        ),
+      ),
+      child: Container(
+        width: 170,
+        margin: const EdgeInsets.only(right: 16),
+        padding: const EdgeInsets.all(12),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(20),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withOpacity(0.05),
+              blurRadius: 10,
+              offset: const Offset(0, 5),
+            ),
+          ],
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                const Icon(Icons.star, color: Colors.pink, size: 14),
+                const SizedBox(width: 4),
+                Text(
+                  item['rating'].toString(),
+                  style: const TextStyle(fontSize: 12),
+                ),
+              ],
+            ),
+            Expanded(
+              child: Center(child: Image.asset(item['image'], height: 80)),
+            ),
+            const SizedBox(height: 8),
+            Text(
+              item['name'],
+              style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
+              maxLines: 1,
+            ),
+            Text(
+              item['desc'],
+              style: TextStyle(fontSize: 10, color: Colors.grey.shade500),
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+            ),
+            const SizedBox(height: 8),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Text(
+                  item['price'],
+                  style: const TextStyle(
+                    color: Colors.purple,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+                const CircleAvatar(
+                  radius: 12,
+                  backgroundColor: Color(0xFFD6CCE8),
+                  child: Icon(Icons.add, size: 14, color: Colors.white),
+                ),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
 
+  Widget _popularMenu() {
+    final populars = _allMenu.where((e) => e['category'] == 'Popular').toList();
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         const Text(
-          'Popular Meal Menu',
-          style: TextStyle(fontWeight: FontWeight.bold),
+          'Popular Menu',
+          style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
         ),
         const SizedBox(height: 12),
-
-        ...popularItems.map((item) {
-          return GestureDetector(
-            onTap: () {
-              Navigator.push(
-                context,
-                MaterialPageRoute(
-                  builder: (_) => DetailMenuScreen(
-                    name: item['name'] as String,
-                    image: item['image'] as String,
-                    description: item['desc'] as String,
-                    price: item['price'] as String,
-                    rating: item['rating'] as double,
+        ...populars
+            .map(
+              (item) => Padding(
+                padding: const EdgeInsets.only(bottom: 12),
+                child: InkWell(
+                  onTap: () => Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (_) => DetailMenuScreen(
+                        name: item['name'],
+                        image: item['image'],
+                        price: item['price'],
+                        rating: item['rating'],
+                        description: item['desc'],
+                      ),
+                    ),
                   ),
-                ),
-              );
-            },
-            child: Container(
-              margin: const EdgeInsets.only(bottom: 12),
-              child: ListTile(
-                contentPadding: EdgeInsets.zero,
-                leading: Image.asset(item['image'] as String, width: 55),
-                title: Text(item['name'] as String),
-                subtitle: Text(item['desc'] as String),
-                trailing: Text(
-                  item['price'] as String,
-                  style: const TextStyle(
-                    fontWeight: FontWeight.bold,
-                    color: Colors.purple,
+                  borderRadius: BorderRadius.circular(15),
+                  child: Container(
+                    padding: const EdgeInsets.all(10),
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(15),
+                      border: Border.all(color: Colors.grey.shade100),
+                    ),
+                    child: Row(
+                      children: [
+                        ClipRRect(
+                          borderRadius: BorderRadius.circular(10),
+                          child: Image.asset(
+                            item['image'],
+                            width: 35,
+                            height: 38,
+                            fit: BoxFit.cover,
+                          ),
+                        ),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                item['name'],
+                                style: const TextStyle(
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
+                              const SizedBox(height: 4),
+                              Text(
+                                item['desc'],
+                                style: TextStyle(
+                                  fontSize: 12,
+                                  color: Colors.grey.shade600,
+                                ),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                            ],
+                          ),
+                        ),
+                        Text(
+                          item['price'],
+                          style: const TextStyle(
+                            color: Colors.purple,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
                 ),
               ),
-            ),
-          );
-        }).toList(),
+            )
+            .toList(),
       ],
     );
   }
 
-  // ================= BOTTOM NAV =================
-  Widget _bottomNav(BuildContext context) {
+  // --- REVISI BOTTOM NAV: TOMBOL MORE AKTIF ---
+  Widget _bottomNav() {
     return BottomNavigationBar(
       currentIndex: _currentIndex,
       selectedItemColor: const Color(0xFFBBAECA),
       unselectedItemColor: Colors.grey,
+      type: BottomNavigationBarType.fixed,
       onTap: (index) {
-        setState(() {
-          _currentIndex = index;
-        });
-
-        if (index == 1) {
-          // 👉 PROFILE
-          Navigator.push(
-            context,
-            MaterialPageRoute(builder: (_) => const ProfileScreen()),
-          );
-        }
-
-        if (index == 2) {
-          // 👉 CART
-          Navigator.push(
-            context,
-            MaterialPageRoute(builder: (_) => const CartScreen()),
-          );
+        if (index == 3) {
+          _showMoreMenu(context);
+        } else {
+          setState(() => _currentIndex = index);
+          if (index == 1) {
+            Navigator.push(
+              context,
+              MaterialPageRoute(builder: (_) => const ProfileScreen()),
+            );
+          }
+          if (index == 2) {
+            Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (_) => CartScreen(
+                  onOrderSuccess: (orderedItems) {
+                    setState(() {
+                      // REVISI LOGIKA: Simpan sebagai satu paket order
+                      _orderHistory.insert(0, {
+                        'orderId': 'ORD-${DateTime.now().millisecondsSinceEpoch}',
+                        'date': DateTime.now(),
+                        'items': orderedItems, // Menyimpan list item (termasuk qty-nya)
+                        'totalPrice': orderedItems.fold(0, (sum, item) {
+                          // Menghitung total harga otomatis
+                          final price = int.parse(item['price'].replaceAll(RegExp(r'[^0-9]'), ''));
+                          return sum + (price * (item['qty'] as int));
+                        }),
+                      });
+                    });
+                  },
+                ),
+              ),
+            );
+          }
         }
       },
       items: const [
